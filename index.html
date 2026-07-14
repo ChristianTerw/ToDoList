@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2f6f4f" />
+  <title>My To-Do List</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-mark">✓</span>
+      <h1>My To-Do List</h1>
+    </div>
+    <nav class="views">
+      <button class="view-tab is-active" data-view="tasks">Tasks</button>
+      <button class="view-tab" data-view="calendar">Calendar</button>
+    </nav>
+    <div class="header-actions">
+      <label class="toggle">
+        <input type="checkbox" id="show-completed" />
+        <span>Show completed</span>
+      </label>
+      <button id="data-menu-btn" class="ghost-btn" title="Backup / restore data">Data</button>
+    </div>
+  </header>
+
+  <!-- TASKS VIEW -->
+  <main id="view-tasks" class="view is-active">
+    <div id="board" class="board"><!-- category columns injected here --></div>
+  </main>
+
+  <!-- CALENDAR VIEW -->
+  <main id="view-calendar" class="view">
+    <div class="calendar-toolbar">
+      <div class="cal-nav">
+        <button id="cal-prev" class="ghost-btn" aria-label="Previous month">‹</button>
+        <h2 id="cal-title">Month</h2>
+        <button id="cal-next" class="ghost-btn" aria-label="Next month">›</button>
+        <button id="cal-today" class="ghost-btn">Today</button>
+      </div>
+      <button id="add-meeting-btn" class="primary-btn">+ Recurring meeting</button>
+    </div>
+    <div id="calendar" class="calendar"><!-- calendar grid injected here --></div>
+    <section class="meetings-list">
+      <h3>Recurring meetings</h3>
+      <ul id="meetings"><!-- meetings injected here --></ul>
+    </section>
+  </main>
+
+  <!-- Task detail dialog -->
+  <dialog id="task-dialog" class="dialog">
+    <form method="dialog" id="task-form">
+      <header class="dialog-head">
+        <input type="text" id="task-title" class="dialog-title-input" placeholder="Task title" required />
+        <button type="button" class="icon-btn" data-close aria-label="Close">✕</button>
+      </header>
+      <label class="field">
+        <span>Category</span>
+        <select id="task-category"></select>
+      </label>
+      <label class="field">
+        <span>Notes</span>
+        <textarea id="task-notes" rows="4" placeholder="Details, context, links…"></textarea>
+      </label>
+      <div class="field">
+        <span>Subtasks</span>
+        <ul id="subtask-list" class="subtask-list"></ul>
+        <div class="subtask-add">
+          <input type="text" id="subtask-input" placeholder="Add a step and press Enter" />
+        </div>
+      </div>
+      <footer class="dialog-foot">
+        <button type="button" id="task-delete" class="danger-btn">Delete</button>
+        <div class="spacer"></div>
+        <button type="submit" class="primary-btn">Save</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Meeting dialog -->
+  <dialog id="meeting-dialog" class="dialog">
+    <form method="dialog" id="meeting-form">
+      <header class="dialog-head">
+        <h3 id="meeting-dialog-title">Recurring meeting</h3>
+        <button type="button" class="icon-btn" data-close aria-label="Close">✕</button>
+      </header>
+      <label class="field">
+        <span>Title</span>
+        <input type="text" id="meeting-title" placeholder="e.g. Church" required />
+      </label>
+      <label class="field">
+        <span>Repeats</span>
+        <select id="meeting-recurrence">
+          <option value="weekly">Weekly</option>
+          <option value="biweekly">Every 2 weeks</option>
+          <option value="monthly">Monthly (by date)</option>
+          <option value="none">One-time</option>
+        </select>
+      </label>
+      <label class="field" id="weekday-field">
+        <span>Day of week</span>
+        <select id="meeting-weekday">
+          <option value="0">Sunday</option>
+          <option value="1">Monday</option>
+          <option value="2">Tuesday</option>
+          <option value="3">Wednesday</option>
+          <option value="4">Thursday</option>
+          <option value="5">Friday</option>
+          <option value="6">Saturday</option>
+        </select>
+      </label>
+      <label class="field" id="date-field" hidden>
+        <span>Date</span>
+        <input type="date" id="meeting-date" />
+      </label>
+      <label class="field">
+        <span>Time <small>(optional)</small></span>
+        <input type="time" id="meeting-time" />
+      </label>
+      <label class="field">
+        <span>Starting from <small>(optional)</small></span>
+        <input type="date" id="meeting-start" />
+      </label>
+      <label class="field">
+        <span>Notes</span>
+        <textarea id="meeting-notes" rows="2" placeholder="Location, link…"></textarea>
+      </label>
+      <footer class="dialog-foot">
+        <button type="button" id="meeting-delete" class="danger-btn" hidden>Delete</button>
+        <div class="spacer"></div>
+        <button type="submit" class="primary-btn">Save</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Data / backup dialog -->
+  <dialog id="data-dialog" class="dialog">
+    <div class="dialog-body">
+      <header class="dialog-head">
+        <h3>Backup &amp; restore</h3>
+        <button type="button" class="icon-btn" data-close aria-label="Close">✕</button>
+      </header>
+      <p class="muted">Your tasks are stored in this browser only. Export a backup file to move them to another device, or import one here.</p>
+      <div class="dialog-foot">
+        <button type="button" id="export-btn" class="primary-btn">Export backup</button>
+        <button type="button" id="import-btn" class="ghost-btn">Import backup</button>
+        <input type="file" id="import-file" accept="application/json" hidden />
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="js/store.js"></script>
+  <script src="js/recurrence.js"></script>
+  <script src="js/calendar.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
